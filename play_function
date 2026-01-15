@@ -1,0 +1,87 @@
+import chess
+import random
+import sys
+
+def play_chess(prob=0.5, limit=4):
+    """
+    Starts a game of 'Surprise Streak Chess'.
+    
+    Args:
+        prob (float): The probability (0.0 to 1.0) of getting an extra move.
+                      Decay follows PROB^(n-1).
+        limit (int): The hard limit on how many consecutive moves are allowed.
+    """
+    
+    # --- Helper Functions ---
+    def get_valid_move(board):
+        while True:
+            player = 'White' if board.turn else 'Black'
+            user_input = input(f"[{player}] Enter move: ").strip()
+            
+            if user_input.lower() in ['quit', 'exit']:
+                print("Game aborted.")
+                return None
+                
+            try:
+                move = board.parse_san(user_input)
+                if move in board.legal_moves:
+                    return move
+                else:
+                    print("Illegal move. Check for pins, checks, or blocking pieces.")
+            except ValueError:
+                print("Invalid format. Use algebraic notation (e.g., e4, Nf3, O-O).")
+
+    # --- Main Game Logic ---
+    board = chess.Board()
+    print("\n" + "="*40)
+    print("      SURPRISE STREAK CHESS")
+    print("="*40)
+    print(f"Rules: After every move, there is a {int(prob*100)}% chance")
+    print("you will get to play again immediately.")
+    print(f"Max streak limit: {limit} moves.")
+    print("Type 'quit' to stop.")
+    print("\n" + str(board) + "\n")
+
+    while not board.is_game_over():
+        player_color = "White" if board.turn else "Black"
+        moves_made = 0
+        
+        # Turn Loop
+        while moves_made < limit:
+            moves_made += 1
+            
+            # 1. Input Move
+            print(f"--- {player_color} Move #{moves_made} ---")
+            move = get_valid_move(board)
+            
+            if move is None: # User typed quit
+                return 
+
+            board.push(move)
+            print("\n" + str(board) + "\n")
+
+            # 2. Check Game Over (Checkmate/Stalemate)
+            if board.is_game_over():
+                break
+
+            # 3. The Twist: Calculate if turn continues
+            # Logic: We roll. If success, we loop again. If fail, we break.
+            if moves_made < limit:
+                if random.random() < prob:
+                    print(f"🎲 ROLL SUCCESS! {player_color} plays again!")
+                else:
+                    print(f"🎲 Roll failed. End of {player_color}'s turn.")
+                    print("-" * 30)
+                    break
+            else:
+                print(f"🛑 Limit reached ({limit}). End of {player_color}'s turn.")
+                print("-" * 30)
+
+    # End of Game
+    print("GAME OVER")
+    print(f"Result: {board.result()}")
+
+# --- Execution ---
+if __name__ == "__main__":
+    # You can now run the game just by calling this line:
+    play_chess()
