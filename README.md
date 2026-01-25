@@ -300,11 +300,3 @@ Specify a license (e.g., MIT). Add a LICENSE file to the repo.
 Repo: https://github.com/swept-forward/random_chess  
 Author / Maintainer: swept-forward
 
----
-
-Thank you for building Random Chess! If you'd like, I can:
-- produce a template README file matching this content in the repo,
-- generate example config and CLI scripts that implement the "reveal" option,
-- draft issues for implementing engine components (move generator, expectimax baseline, evaluation).
-
-Which of those would you like me to do next?
